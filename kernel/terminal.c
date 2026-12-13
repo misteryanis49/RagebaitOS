@@ -7,6 +7,7 @@ static char line[LINE_MAX];
 static int  line_len = 0;
 
 extern void shell_execute(const char* cmd);
+extern void shell_init(void);
 
 static void print_prompt(void) { vga_putchar('>'); vga_putchar(' '); }
 
@@ -28,6 +29,7 @@ static void handle_key(char c) {
 }
 
 void terminal_init(void) {
+    shell_init();
     for (int i = 0; i < LINE_MAX; i++) line[i] = 0;
     line_len = 0;
 

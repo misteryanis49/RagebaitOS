@@ -3,26 +3,26 @@
 #include "keyboard.h"
 #include "io.h"
 
-// Table AZERTY set 1 — accents en CP437 (page de code VGA) merci deepseek pour l'aide
+// Table AZERTY nettoyée en caractères ASCII standards pour éviter les problèmes d'encodage
 static const char sc_azerty[128] = {
-    0,    0,   '&',  0x82, '"',  '\'', '(',  '-',
-    0x8A, '_', 0x87, 0x85, ')',  '=',  '\b', '\t',
+    0,    0,   '&',  'e',  '"',  '\'', '(',  '-',
+    'e',  '_', 'a',  'c',  ')',  '=',  '\b', '\t',
     'a',  'z', 'e',  'r',  't',  'y',  'u',  'i',
     'o',  'p', '^',  '$',  '\n', 0,    'q',  's',
     'd',  'f', 'g',  'h',  'j',  'k',  'l',  'm',
-    0x97, '*', 0,    '\\', 'w',  'x',  'c',  'v',
+    'u',  '*', 0,    '\\', 'w',  'x',  'c',  'v',
     'b',  'n', ',',  ';',  ':',  '!',  0,    '*',
     0,    ' ', 0,    0,    0,    0,    0,    0,
 };
 
 static const char sc_azerty_shift[128] = {
     0,    0,   '1',  '2',  '3',  '4',  '5',  '6',
-    '7',  '8', '9',  '0',  0xF8, '+',  '\b', '\t',
+    '7',  '8', '9',  '0',  '0',  '+',  '\b', '\t',
     'A',  'Z', 'E',  'R',  'T',  'Y',  'U',  'I',
-    'O',  'P', 0,    0x9C, '\n', 0,    'Q',  'S',
+    'O',  'P', 0,    '=',  '\n', 0,    'Q',  'S',
     'D',  'F', 'G',  'H',  'J',  'K',  'L',  'M',
-    '%',  0xE6, 0,   '|',  'W',  'X',  'C',  'V',
-    'B',  'N', '?',  '.',  '/',  0xA7, 0,    '*',
+    '%',  '/', 0,    '|',  'W',  'X',  'C',  'V',
+    'B',  'N', '?',  '.',  '/',  '/',  0,    '*',
     0,    ' ', 0,    0,    0,    0,    0,    0,
 };
 
@@ -30,6 +30,7 @@ static const char sc_azerty_altgr[128] = {
     0,    0,   0,   '~', '#', '{', '[',  '|',
     '`',  '\\','^', '@', ']', '}', 0,    0,
 };
+
 
 static int shift_down = 0;
 static int caps_lock  = 0;
@@ -79,6 +80,11 @@ char keyboard_getchar(void) {
     // Modificateurs
     if (sc == 0x2A || sc == 0x36) { shift_down = 1; return 0; }
     if (sc == 0x3A) { caps_lock = !caps_lock; return 0; }
+
+    // Touche < / > sur AZERTY (scancode 0x56)
+    if (sc == 0x56) {
+        return shift_down ? '>' : '<';
+    }
 
     // Sélection de table
     char c;
